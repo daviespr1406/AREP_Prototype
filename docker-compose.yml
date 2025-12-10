@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  crawler:
+    build: ./crawler
+    volumes:
+      - ./data/repos:/data/repos
+    ports:
+      - "8001:8001"
+  analyzer:
+    build: ./analyzer
+    volumes:
+      - ./data/repos:/data/repos
+    ports:
+      - "8002:8002"
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      - CRAWLER_URL=http://crawler:8001
+      - ANALYZER_URL=http://analyzer:8002
+    depends_on:
+      - crawler
+      - analyzer
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
